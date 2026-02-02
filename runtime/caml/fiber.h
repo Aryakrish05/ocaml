@@ -59,6 +59,8 @@ struct stack_info {
   size_t size; /* only used when USE_MMAP_MAP_STACK is defined */
   uintnat magic;
   int64_t id;
+  uintnat token_cnt;
+  value fls_local_queue;
 };
 
 #define Stack_base(stk) ((value*)(stk + 1))

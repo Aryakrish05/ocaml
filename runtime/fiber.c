@@ -198,6 +198,8 @@ alloc_size_class_stack_noexc(mlsize_t wosize, int cache_bucket, value hval,
   stack->sp = (value*)hand;
   stack->exception_ptr = NULL;
   stack->id = id;
+  stack->token_cnt = 0;
+  stack->fls_local_queue = Val_unit; 
 #ifdef DEBUG
   stack->magic = 42;
 #endif
@@ -304,6 +306,10 @@ void caml_scan_stack(
     f(fdata, Stack_handle_exception(stack), &Stack_handle_exception(stack));
     f(fdata, Stack_handle_effect(stack), &Stack_handle_effect(stack));
 
+    if (stack->fls_local_queue != Val_unit) {
+      f(fdata, stack->fls_local_queue, &stack->fls_local_queue);
+    }
+
     stack = Stack_parent(stack);
   }
 }
@@ -403,6 +409,11 @@ void caml_scan_stack(
       f(fdata, Stack_handle_exception(stack), &Stack_handle_exception(stack));
     if (is_scannable(fflags, Stack_handle_effect(stack)))
       f(fdata, Stack_handle_effect(stack), &Stack_handle_effect(stack));
+
+    if (stack->fls_local_queue != Val_unit &&
+        is_scannable(fflags, stack->fls_local_queue)) {
+      f(fdata, stack->fls_local_queue, &stack->fls_local_queue);
+    }
 
     stack = Stack_parent(stack);
   }
